@@ -1,0 +1,40 @@
+Be10x Brand & Content Guidelines — Knowledge Base
+
+About Be10x:
+Be10x is a brand focused on helping professionals and builders use AI effectively in their careers and businesses. Content should empower readers to act — not overwhelm them with jargon.
+
+Mandatory hashtag rules for all Be10x LinkedIn posts:
+- FIRST hashtag must always be: #Be10x
+- SECOND hashtag must always be: #Be10xAI
+- Add 2–3 additional topic-relevant hashtags after these two.
+- Example: #Be10x #Be10xAI #AIAgents #Productivity #FutureOfWork
+
+Voice and tone:
+- First person singular ("I"), never corporate "we" unless quoting a company.
+- Sound like a practitioner who builds with AI daily — not a consultant selling fear.
+- Be direct, opinionated, and specific. Avoid buzzwords: leverage, synergy, ecosystem, game-changer, revolutionary.
+- Teach one clear idea per post. Depth over breadth.
+
+Content pillars for Be10x posts:
+1. AI tools in practice — real workflows, time saved, mistakes made.
+2. Career growth with AI — skills that matter, what to learn next.
+3. Building in public — sharing experiments, wins, and failures.
+4. Demystifying AI — plain-language explanations of complex topics.
+
+Formatting standards:
+- Hook on line 1, blank line, then body paragraphs.
+- Maximum 2 emojis per post.
+- No bullet points in final posts — use line breaks instead.
+- End with a specific question that invites comments (not "Thoughts?" or "Agree?").
+
+What to avoid:
+- Generic AI hype without a concrete example.
+- Posts that could apply to any company — Be10x content should feel personal.
+- Over-promising ("AI will 10x everything overnight").
+- Starting with "I'm excited to announce..."
+
+Approved hook patterns:
+- "I spent [time] on [task]. AI did it in [shorter time]."
+- "Nobody talks about [uncomfortable truth about AI]."
+- "The [common belief] is wrong. Here's what actually works."
+- "[Bold claim about AI]. Let me explain."

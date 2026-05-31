@@ -1,0 +1,32 @@
+AI Agents Overview — Knowledge Base
+
+What are AI agents?
+AI agents are software systems that use large language models (LLMs) to plan, use tools, and complete multi-step tasks with minimal human intervention. Unlike a single chat prompt, agents can search the web, read files, call APIs, and chain actions toward a goal.
+
+Key concepts:
+- Agent: An autonomous unit with a role, goal, and backstory that decides what to do next.
+- Task: A specific assignment with a description and expected output.
+- Crew: A team of agents working together on tasks sequentially or in parallel.
+- Tools: External capabilities (web search, YouTube search, file I/O) the agent can invoke.
+- RAG (Retrieval-Augmented Generation): Feeding relevant documents into the agent context so answers are grounded in your data, not just the model's training.
+
+Popular AI agent frameworks (2024–2026):
+- CrewAI: Role-based multi-agent crews with tasks, tools, skills, and knowledge sources.
+- LangGraph: Graph-based agent workflows with state management.
+- AutoGen: Multi-agent conversation patterns from Microsoft.
+
+When to use agents vs simple chat:
+- Use agents when the workflow has multiple steps, needs tool access, or requires specialized roles (researcher + writer).
+- Use simple chat for one-off questions with no tool use.
+
+Best practices for building AI agents:
+1. Give each agent one clear role — avoid "do everything" agents.
+2. Pass structured context between tasks (research → writing).
+3. Use human-in-the-loop for final outputs that need review (e.g. LinkedIn posts).
+4. Ground agents with knowledge files (RAG) for domain-specific facts.
+5. Set verbose=True during development to debug agent reasoning.
+
+Current trends:
+- Agentic coding tools (Codex, Cursor agents) treat AI as a teammate, not just autocomplete.
+- OpenRouter and similar gateways let developers access many models with one API key.
+- Skills files (SKILL.md) give agents reusable instructions separate from code.
