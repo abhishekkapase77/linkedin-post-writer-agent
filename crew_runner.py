@@ -1,4 +1,4 @@
-"""LinkedIn crew builder and runner — shared by CLI (main.py) and GUI (app.py)."""
+"""LinkedIn crew builder and runner — shared by CLI (main.py) and chat board (chat_server.py)."""
 
 from __future__ import annotations
 
@@ -53,28 +53,6 @@ def configure_console_encoding() -> None:
 def load_environment() -> None:
     os.chdir(PROJECT_ROOT)
     load_dotenv(PROJECT_ROOT / ".env", override=True)
-    _apply_streamlit_secrets()
-
-
-def _apply_streamlit_secrets() -> None:
-    """Map Streamlit Cloud secrets to env vars when deployed."""
-    try:
-        import streamlit as st
-
-        if not hasattr(st, "secrets"):
-            return
-        for key in (
-            "OPENROUTER_API_KEY",
-            "SERPER_API_KEY",
-            "OPENAI_API_KEY",
-            "MODEL",
-            "OPENROUTER_MODEL",
-            "OPENROUTER_EMBEDDING_MODEL",
-        ):
-            if key in st.secrets:
-                os.environ[key] = str(st.secrets[key])
-    except Exception:
-        pass
 
 
 def check_environment() -> EnvStatus:
@@ -300,6 +278,92 @@ def run_crew(
         result = crew.kickoff(
             inputs={"topic": topic.strip(), "youtube_video_url": youtube_video_url.strip()}
         )
+        crew_output = result if isinstance(result, CrewOutput) else result.result
+        post_text = crew_output.raw
+
+        if OUTPUT_FILE.is_file():
+            post_text = OUTPUT_FILE.read_text(encoding="utf-8")
+
+        return RunResult(
+            success=True,
+            post_text=post_text,
+            output_path=OUTPUT_FILE if OUTPUT_FILE.is_file() else None,
+        )
+    except Exception as exc:
+        return RunResult(success=False, post_text="", error=str(exc))
+
+
+def revise_linkedin_post(
+    topic: str,
+    previous_post: str,
+    human_feedback: str,
+) -> RunResult:
+    """Revise an existing LinkedIn post using human feedback (human_input loop for chat)."""
+    configure_console_encoding()
+    load_environment()
+
+    if not topic.strip():
+        return RunResult(success=False, post_text="", error="Topic is missing.")
+    if not previous_post.strip():
+        return RunResult(success=False, post_text="", error="No previous post to revise.")
+    if not human_feedback.strip():
+        return RunResult(success=False, post_text="", error="Please provide feedback to revise the post.")
+
+    env = check_environment()
+    if not env.ok:
+        return RunResult(success=False, post_text="", error=" | ".join(env.messages))
+
+    try:
+        llm, _, knowledge_embedder = _setup_llm_and_keys()
+        text_knowledge_sources = [
+            TextFileKnowledgeSource(file_paths=["ai_agents_overview.txt"]),
+            TextFileKnowledgeSource(file_paths=["linkedin_research_tips.txt"]),
+            TextFileKnowledgeSource(file_paths=["be10x_brand_guidelines.txt"]),
+        ]
+
+        linkedin_writer_agent = Agent(
+            role="Linkedin Writer",
+            goal="Revise a LinkedIn post about {topic} based on human feedback",
+            backstory="""You are a senior LinkedIn writer who revises posts based on human feedback
+            while keeping the brand voice and skill guidelines intact.""",
+            llm=llm,
+            skills=[str(SKILLS_ROOT / "linkedin-writting")],
+            verbose=True,
+            knowledge_sources=text_knowledge_sources,
+        )
+
+        revision_task = Task(
+            description=f"""Revise the LinkedIn post below about {{topic}} using the human feedback.
+
+            PREVIOUS DRAFT:
+            {previous_post.strip()}
+
+            HUMAN FEEDBACK (apply every point):
+            {human_feedback.strip()}
+
+            Follow the linkedin-writting skill exactly:
+            - First-person, conversational, opinionated voice
+            - Hook on line 1, blank line, then short body paragraphs (1-2 sentences each)
+            - 150-250 words total, max 2 emojis, no bullet points
+            - Closer: specific question or CTA (not generic "Thoughts?")
+            - Hashtags at end only: #Be10x #Be10xAI plus 2-3 topic hashtags
+
+            Output only the revised post — no commentary.""",
+            expected_output="""A revised ready-to-publish LinkedIn post (150-250 words)""",
+            agent=linkedin_writer_agent,
+            human_input=False,
+            output_file=str(OUTPUT_FILE),
+        )
+
+        crew = Crew(
+            agents=[linkedin_writer_agent],
+            tasks=[revision_task],
+            process=Process.sequential,
+            verbose=True,
+            knowledge_sources=text_knowledge_sources,
+            embedder=knowledge_embedder,
+        )
+        result = crew.kickoff(inputs={"topic": topic.strip()})
         crew_output = result if isinstance(result, CrewOutput) else result.result
         post_text = crew_output.raw
 
